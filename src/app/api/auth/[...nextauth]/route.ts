@@ -1,5 +1,5 @@
 import { authOptions } from "@/src/lib/nextauth";
-import NextAuth from "next-auth"; 
+import NextAuth from "next-auth";
 
 const handler = NextAuth(authOptions);
 

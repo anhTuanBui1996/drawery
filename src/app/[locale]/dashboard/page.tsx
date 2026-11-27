@@ -13,11 +13,13 @@ import {
   MenuItem,
   Skeleton,
   Typography,
+  useMediaQuery,
+  useTheme,
 } from "@mui/material";
 import { MoreVerticalIcon } from "lucide-react";
 import { FaCheckDouble, FaPlus } from "react-icons/fa";
 import { useLocale, useTranslations } from "next-intl";
-import { MouseEvent, useEffect, useId, useState } from "react";
+import { MouseEvent, useEffect, useId, useMemo, useState } from "react";
 import Swal from "sweetalert2";
 import { useSession } from "next-auth/react";
 import { useRouter } from "@/src/i18n/navigation";
@@ -26,6 +28,11 @@ import { useSnackbar } from "notistack";
 import { AddBox } from "@mui/icons-material";
 
 export default function Dashboard() {
+  const theme = useTheme();
+  const isXl = useMediaQuery(theme.breakpoints.up("xl"));
+  const isLg = useMediaQuery(theme.breakpoints.up("lg"));
+  const isMd = useMediaQuery(theme.breakpoints.up("md"));
+  const isSm = useMediaQuery(theme.breakpoints.up("sm"));
   const locale = useLocale();
   const session = useSession();
   const router = useRouter();
@@ -35,11 +42,18 @@ export default function Dashboard() {
   const t = useTranslations("Dashboard");
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+  const { enqueueSnackbar } = useSnackbar();
+
+  const skeletonCount = useMemo(() => {
+    if (isXl) return 4;
+    if (isLg) return 3;
+    if (isMd) return 2;
+    return 1;
+  }, [isXl, isLg, isMd, isSm]);
   const [myDiagrams, setMyDiagrams] = useState<null | DiagramDTO[]>(null);
   const [sharedWithMeDiagrams, setSharedWithMeDiagrams] = useState<
     null | DiagramDTO[]
   >(null);
-  const { enqueueSnackbar } = useSnackbar();
 
   useEffect(() => {
     fetch("/api/data/erd", { headers: { "accept-language": locale } })
@@ -62,15 +76,15 @@ export default function Dashboard() {
       });
   }, []);
 
-  const handleClickMyDiagramMenu = (event: MouseEvent<HTMLButtonElement>) => {
+  const handleClickMyERDMenu = (event: MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
   };
 
-  const handleCloseMyDiagramMenu = () => {
+  const handleCloseMyERDMenu = () => {
     setAnchorEl(null);
   };
 
-  const handleAddNewDiagram = () => {
+  const handleAddERD = () => {
     if (!session.data?.user.id) {
       Swal.fire({
         icon: "error",
@@ -83,6 +97,7 @@ export default function Dashboard() {
     const newDiagram: NewDiagramDTO = {
       createdAt: new Date(),
       isPrivate: true,
+      type: "erd",
     };
     fetch("/api/data/erd", {
       method: "POST",
@@ -109,7 +124,7 @@ export default function Dashboard() {
           text: t("alertError"),
         });
       })
-      .finally(() => handleCloseMyDiagramMenu());
+      .finally(() => handleCloseMyERDMenu());
   };
 
   return (
@@ -139,7 +154,7 @@ export default function Dashboard() {
           <IconButton
             aria-label="settings"
             id={buttonId}
-            onClick={handleClickMyDiagramMenu}
+            onClick={handleClickMyERDMenu}
             sx={{
               marginLeft: "10px",
             }}
@@ -150,22 +165,22 @@ export default function Dashboard() {
             id={menuId}
             anchorEl={anchorEl}
             open={open}
-            onClose={handleCloseMyDiagramMenu}
+            onClose={handleCloseMyERDMenu}
             slotProps={{
               list: {
                 "aria-labelledby": buttonId,
               },
             }}
           >
-            <MenuItem onClick={handleAddNewDiagram}>
+            <MenuItem onClick={handleAddERD}>
               <ListItemIcon>
                 <FaPlus />
               </ListItemIcon>
               <Typography sx={{ textAlign: "center" }}>
-                {t("addNewERD")}
+                {t("addNew")}
               </Typography>
             </MenuItem>
-            <MenuItem onClick={handleCloseMyDiagramMenu}>
+            <MenuItem onClick={handleCloseMyERDMenu}>
               <ListItemIcon>
                 <FaCheckDouble />
               </ListItemIcon>
@@ -201,7 +216,7 @@ export default function Dashboard() {
                   variant="text"
                   color="success"
                   fullWidth
-                  onClick={handleAddNewDiagram}
+                  onClick={handleAddERD}
                   startIcon={<AddBox />}
                   sx={{
                     height: "292.03px",
@@ -213,33 +228,17 @@ export default function Dashboard() {
             )
           ) : (
             <>
-              <Grid size={{ xl: 3, lg: 4, md: 6, sm: 12 }}>
-                <Card>
-                  <Skeleton
-                    animation={"wave"}
-                    height={292.03}
-                    variant="rounded"
-                  />
-                </Card>
-              </Grid>
-              <Grid size={{ xl: 3, lg: 4, md: 6, sm: 12 }}>
-                <Card>
-                  <Skeleton
-                    animation={"wave"}
-                    height={292.03}
-                    variant="rounded"
-                  />
-                </Card>
-              </Grid>
-              <Grid size={{ xl: 3, lg: 4, md: 6, sm: 12 }}>
-                <Card>
-                  <Skeleton
-                    animation={"wave"}
-                    height={292.03}
-                    variant="rounded"
-                  />
-                </Card>
-              </Grid>
+              {Array.from({ length: skeletonCount }).map((_, i) => (
+                <Grid size={{ xl: 3, lg: 4, md: 6, sm: 12 }} key={i}>
+                  <Card>
+                    <Skeleton
+                      animation={"wave"}
+                      height={292.03}
+                      variant="rounded"
+                    />
+                  </Card>
+                </Grid>
+              ))}
             </>
           )}
         </Grid>

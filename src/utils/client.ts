@@ -81,7 +81,10 @@ export function toNodeDTO(node: TableNodeData): NodeDTO {
     updatedAt: node.data.updatedAt,
     index: node.data.index,
     position: node.position,
-    data: node.data,
+    color: node.data.color,
+    tableName: node.data.tableName,
+    columns: node.data.columns,
+    keys: node.data.keys,
   };
 }
 
@@ -105,6 +108,8 @@ export function toEdgeDTO(edge: NodeRelationEdge): EdgeDTO {
     relationType: "N - 1",
     sourceColumnIds: edge.data?.sourceColumns.map((c) => c[0]) || [],
     targetSelectedPrimaryOrUniqueId: edge.data?.targetSelectedKey.id || "",
+    createdAt: edge.data?.createdAt || new Date(),
+    updatedAt: edge.data?.updatedAt,
   };
 }
 
@@ -114,10 +119,13 @@ export function toTableNodeData(node: NodeDTO): TableNodeData {
     type: "tableNode",
     position: node.position,
     data: {
-      ...node.data,
       _id: node.node_oid,
       diagramId: node.diagram_oid,
       index: node.index,
+      color: node.color,
+      tableName: node.tableName,
+      columns: node.columns,
+      keys: node.keys,
       createdAt: node.createdAt,
       updatedAt: node.updatedAt,
     },
@@ -132,37 +140,35 @@ export function toNodeRelationEdge(
   const targetNode = nodeDTOs.find((n) => n.id === edge.target);
   let targetSelectedKey: KeyWithColumnProp | undefined = undefined;
   if (
-    edge.targetSelectedPrimaryOrUniqueId ===
-      targetNode?.data.keys?.primaryKey?.id &&
-    targetNode.data.keys?.primaryKey
+    edge.targetSelectedPrimaryOrUniqueId === targetNode?.keys?.primaryKey?.id &&
+    targetNode.keys?.primaryKey
   ) {
     targetSelectedKey = {
       id: edge.targetSelectedPrimaryOrUniqueId,
       isPrimary: true,
       isUnique: true,
-      keyName: targetNode.data.keys.primaryKey.keyName,
-      columns: targetNode.data.keys.primaryKey.columnsWithIdAndSortOrder.map(
-        (c) => [c.columnId, targetNode.data.columns[c.columnId]],
-      ),
+      keyName: targetNode.keys.primaryKey.keyName,
+      columns: targetNode.keys.primaryKey.columnsWithIdAndSortOrder.map((c) => [
+        c.columnId,
+        targetNode.columns[c.columnId],
+      ]),
     };
   } else if (
-    targetNode?.data.keys?.otherKeys &&
-    targetNode.data.keys.otherKeys[edge.targetSelectedPrimaryOrUniqueId] &&
-    targetNode.data.keys.otherKeys[edge.targetSelectedPrimaryOrUniqueId]
-      .isUnique
+    targetNode?.keys?.otherKeys &&
+    targetNode.keys.otherKeys[edge.targetSelectedPrimaryOrUniqueId] &&
+    targetNode.keys.otherKeys[edge.targetSelectedPrimaryOrUniqueId].isUnique
   ) {
     targetSelectedKey = {
       id: edge.targetSelectedPrimaryOrUniqueId,
       isPrimary: false,
       isUnique: true,
       keyName:
-        targetNode.data.keys.otherKeys[edge.targetSelectedPrimaryOrUniqueId]
-          .keyName,
-      columns: targetNode.data.keys.otherKeys[
+        targetNode.keys.otherKeys[edge.targetSelectedPrimaryOrUniqueId].keyName,
+      columns: targetNode.keys.otherKeys[
         edge.targetSelectedPrimaryOrUniqueId
       ].columnsWithIdAndSortOrder.map((c) => [
         c.columnId,
-        targetNode.data.columns[c.columnId],
+        targetNode.columns[c.columnId],
       ]),
     };
   }
@@ -179,7 +185,7 @@ export function toNodeRelationEdge(
       diagramId: edge.diagram_oid,
       sourceColumns: edge.sourceColumnIds.map((cid) => [
         cid,
-        sourceNode?.data.columns[cid],
+        sourceNode?.columns[cid],
       ]),
       targetSelectedKey: targetSelectedKey
         ? targetSelectedKey

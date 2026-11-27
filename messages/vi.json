@@ -96,6 +96,8 @@
   "SignUp": {
     "title": "Chào mừng đến với ",
     "subtitle": "Đăng ký tài khoản để tham gia",
+    "buttonSignUp": "Đăng ký",
+    "buttonSignIn": "Đăng nhập",
     "alertRegistration": "Đăng ký",
     "alertRegistrationSuccess": "Đăng ký thành công",
     "alertRegistrationFail": "Đăng ký thất bại",
@@ -115,7 +117,10 @@
     "lastName": "Họ",
     "email": "Email",
     "username": "Tên đăng nhập",
-    "password": "Mật khẩu"
+    "password": "Mật khẩu",
+    "receiveUpdatesViaEmail": "Gửi thông tin cập nhật vào email của tôi.",
+    "or": "hoặc",
+    "alreadyHasAccount": "Đã có tài khoản?"
   },
   "SignIn": {
     "title": "Chào mừng đến với ",
@@ -257,7 +262,7 @@
         "paragraphs": [
           "Bạn có quyền truy cập, chỉnh sửa thông tin cá nhân của mình bất kỳ lúc nào trong phần Hồ sơ cá nhân.",
           "Bạn có quyền yêu cầu xóa toàn bộ tài khoản và dữ liệu liên quan thông qua tính năng xóa tài khoản trong ứng dụng.",
-          "Bạn có quyền hủy liên kết bất kỳ phương thức đăng nhập nào (Google, GitHub, Facebook) miễn còn ít nhất một phương thức khác."
+          "Bạn có quyền hủy liên kết bất kỳ phương thức đăng nhập nào (Google, GitHub, Netlify) miễn còn ít nhất một phương thức khác."
         ]
       },
       {
@@ -293,7 +298,7 @@
       {
         "title": "Tài khoản người dùng",
         "paragraphs": [
-          "Bạn chịu trách nhiệm bảo mật thông tin đăng nhập của mình, bao gồm mật khẩu và các phương thức đăng nhập liên kết (Google, GitHub, Facebook).",
+          "Bạn chịu trách nhiệm bảo mật thông tin đăng nhập của mình, bao gồm mật khẩu và các phương thức đăng nhập liên kết (Google, GitHub, Netlify).",
           "Bạn phải cung cấp thông tin chính xác khi đăng ký và cập nhật kịp thời nếu có thay đổi.",
           "Bạn chịu trách nhiệm cho mọi hoạt động diễn ra dưới tài khoản của mình."
         ]
@@ -361,13 +366,13 @@
   "Dashboard": {
     "alertError": "Đã có lỗi xảy ra! Vui lòng thử lại...",
     "alertErrorTitle": "Lỗi",
-    "myERD": "Các lược đồ quan hệ của bạn",
-    "addNewERD": "Thêm ERD mới",
+    "myERD": "Các lược đồ quan hệ thực thể của bạn",
+    "addNew": "Thêm mới",
     "selectMany": "Chọn nhiều",
     "noSessionFound": "Không tìm thấy phiên làm việc",
     "unauthorized": "Không được phép truy cập",
     "noDiagramsAddNew": "Chưa có lược đồ nào, tạo mới",
-    "noTitle":"Không có tiêu đề"
+    "noTitle": "Không có tiêu đề"
   },
   "DashboardCard": {
     "shareDiagram": "Chia sẻ lược đồ",

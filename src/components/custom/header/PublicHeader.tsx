@@ -5,7 +5,6 @@ import { LoginRounded } from "@mui/icons-material";
 import { Link, usePathname } from "@/src/i18n/navigation";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import AppLogo from "../layout/AppLogo";
 
 export default function PublicHeader() {
   const s = useSession();
@@ -24,9 +23,20 @@ export default function PublicHeader() {
           margin: 4,
         }}
       >
-        <AppLogo isRedirectToIndex hasBackground />
-        <SwitchTheme hasBackground />
         <LanguageSelector hasBackground />
+      </Box>
+      <Box
+        sx={{
+          zIndex: 1,
+          display: "flex",
+          gap: "10px",
+          position: "fixed",
+          bottom: 0,
+          left: 0,
+          margin: 4,
+        }}
+      >
+        <SwitchTheme hasBackground />
       </Box>
       {!pathname.includes("signup") && !pathname.includes("signin") && (
         <Button

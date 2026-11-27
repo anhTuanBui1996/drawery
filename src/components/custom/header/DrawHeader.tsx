@@ -164,6 +164,39 @@ export default function DrawingHeaderBar({
     }
   }, [isEditingTitle]);
 
+  // Set lại node index khi sortedNodes thay đổi
+  useEffect(() => {
+    sortedNodes.forEach((node, index) => {
+      if (node.data.index !== index) {
+        setNodes((nodes: TableNodeData[]) => {
+          return nodes.map((n) =>
+            n.id === node.id ? { ...n, data: { ...n.data, index } } : n,
+          );
+        });
+      }
+    });
+  }, [sortedNodes, setNodes]);
+
+  // Set lại edge index khi sortedEdges thay đổi
+  useEffect(() => {
+    sortedEdges.forEach((edge, index) => {
+      if (edge.data?.index !== index) {
+        setEdges((edges: NodeRelationEdge[]) => {
+          return edges.map((e) => {
+            if (e.id !== edge.id) return e;
+
+            const nextData = {
+              ...(e.data ?? {}),
+              index,
+            } as NodeRelationEdge["data"];
+
+            return { ...e, data: nextData };
+          });
+        });
+      }
+    });
+  }, [sortedEdges, setEdges]);
+
   const handleChangeTab = (_: React.SyntheticEvent, newValue: number) => {
     setTabSelected(newValue);
   };
@@ -254,6 +287,7 @@ export default function DrawingHeaderBar({
           tableName: `${t("tableInTableName")}_${currentNodes.length}`,
           columns: {
             [firstColumnId]: {
+              index: 0,
               columnName: firstColumnName,
               dataType: {
                 type: "int",

@@ -46,6 +46,9 @@ export default async function RootLayout({
     <html>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        style={{
+          fontFamily: "'Roboto','Helvetica','Arial',sans-serif",
+        }}
       >
         <NextIntlClientProvider>
           <Providers locale={locale}>{children}</Providers>

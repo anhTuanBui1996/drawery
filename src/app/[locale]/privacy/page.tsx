@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Mail,
 } from "lucide-react";
+import AppLogo from "@/src/components/custom/layout/AppLogo";
 
 interface PrivacySection {
   title: string;
@@ -51,6 +52,9 @@ export default async function Privacy(): Promise<React.JSX.Element> {
 
   return (
     <>
+      <Box position={"fixed"} bottom={0} right={0} mb={4} mr={4}>
+        <AppLogo isRedirectToIndex hasBackground />
+      </Box>
       {/* Header */}
       <Box
         sx={{
@@ -113,7 +117,16 @@ export default async function Privacy(): Promise<React.JSX.Element> {
                 key={index}
                 sx={{ borderRadius: 4, boxShadow: 3, overflow: "hidden" }}
               >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 3, pt: 3, pb: 2 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.5,
+                    px: 3,
+                    pt: 3,
+                    pb: 2,
+                  }}
+                >
                   <Box
                     sx={{
                       width: 36,
@@ -187,7 +200,10 @@ export default async function Privacy(): Promise<React.JSX.Element> {
             </Typography>
             <Typography variant="body2" color="text.secondary">
               {t("contactDesc")}{" "}
-              <a href={`mailto:${t("contactEmail")}`} style={{ color: "inherit" }}>
+              <a
+                href={`mailto:${t("contactEmail")}`}
+                style={{ color: "inherit" }}
+              >
                 {t("contactEmail")}
               </a>
             </Typography>

@@ -39,10 +39,8 @@ export async function POST(req: NextRequest) {
             { status: 400 },
           );
         } else {
-          const hashed = await hash(
-            newPassword,
-            process.env.PASSWORD_SALT_ROUND || 10,
-          );
+          const saltRounds = Number(process.env.SALT_ROUNDS) || 10;
+          const hashed = await hash(newPassword, saltRounds);
           foundUser.password = hashed;
           const updatedUser = (await adapter.updateUser!(
             foundUser,

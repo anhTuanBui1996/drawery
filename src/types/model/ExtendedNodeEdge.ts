@@ -8,6 +8,7 @@ import {
 } from "@/src/constants/sqlProviders";
 
 export interface ColumnProps {
+  index: number;
   columnName: string;
   isNullable?: boolean;
   dataType: ColumnDataType;

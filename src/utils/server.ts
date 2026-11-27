@@ -61,38 +61,47 @@ export const isUuid = (value: unknown): value is string =>
 const toDate = (value: string | null) => (value ? new Date(value) : undefined);
 
 export function toDiagramDTO(row: DiagramRow): DiagramDTO {
-  return {
+  const returnDTO: DiagramDTO = {
     diagram_oid: row.id,
-    createdAt: toDate(row.created_at),
-    updatedAt: toDate(row.updated_at),
+    createdAt: toDate(row.created_at) ?? new Date(),
     isPrivate: row.is_private,
     owner_oid: row.owner_id,
     providerName: row.provider,
     title: row.title,
     shares: row.shares ?? [],
+    type: row.type,
   };
+  if (row.updated_at) {
+    returnDTO.updatedAt = toDate(row.updated_at);
+  }
+  return returnDTO;
 }
 
 export function toNodeDTO(row: NodeRow): NodeDTO {
-  return {
+  const returnDTO: NodeDTO = {
     id: row.flow_id,
     node_oid: row.id,
     diagram_oid: row.diagram_id,
-    createdAt: toDate(row.created_at),
-    updatedAt: toDate(row.updated_at),
+    createdAt: toDate(row.created_at) ?? new Date(),
     position: row.position,
     index: row.index,
-    data: row.data,
+    color: row.color,
+    columns: row.columns,
+    tableName: row.tableName,
+    keys: row.keys,
   };
+  if (row.updated_at) {
+    returnDTO.updatedAt = toDate(row.updated_at);
+  }
+  return returnDTO;
 }
 
 export function toEdgeDTO(row: EdgeRow): EdgeDTO {
-  return {
+  const returnDTO: EdgeDTO = {
     id: row.flow_id,
     edge_oid: row.id,
     diagram_oid: row.diagram_id,
-    createdAt: toDate(row.created_at),
-    updatedAt: toDate(row.updated_at),
+    createdAt: toDate(row.created_at) ?? new Date(),
     source: row.source,
     sourceHandle: row.source_handle,
     target: row.target,
@@ -107,23 +116,33 @@ export function toEdgeDTO(row: EdgeRow): EdgeDTO {
     targetSelectedPrimaryOrUniqueId: row.target_selected_primary_or_unique_id,
     sourceColumnIds: row.source_column_ids ?? [],
   };
+  if (row.updated_at) {
+    returnDTO.updatedAt = toDate(row.updated_at);
+  }
+  return returnDTO;
 }
 
 // Nodes/edges are identified by (diagram_id, flow_id), the id the flow uses on the client.
 // `id` is left out so an upsert keeps the existing row id (default only on insert).
-export function toNodeRow(node: NodeDTO, diagramId: string) {
+export function toNodeRow(node: NodeDTO, diagramId: string): NodeRow {
   return {
+    id: node.node_oid || crypto.randomUUID(),
     diagram_id: diagramId,
     flow_id: node.id,
     position: node.position,
     index: node.index,
-    data: node.data,
-    updated_at: new Date().toISOString(),
+    tableName: node.tableName,
+    color: node.color,
+    columns: node.columns,
+    keys: node.keys,
+    created_at: new Date(node.createdAt).toISOString(),
+    updated_at: node.updatedAt ? new Date(node.updatedAt).toISOString() : null,
   };
 }
 
-export function toEdgeRow(edge: EdgeDTO, diagramId: string) {
+export function toEdgeRow(edge: EdgeDTO, diagramId: string): EdgeRow {
   return {
+    id: edge.edge_oid || crypto.randomUUID(),
     diagram_id: diagramId,
     flow_id: edge.id,
     source: edge.source,
@@ -139,7 +158,8 @@ export function toEdgeRow(edge: EdgeDTO, diagramId: string) {
     referential_action_for_delete: edge.referentialActionForDelete,
     target_selected_primary_or_unique_id: edge.targetSelectedPrimaryOrUniqueId,
     source_column_ids: edge.sourceColumnIds,
-    updated_at: new Date().toISOString(),
+    created_at: new Date(edge.createdAt).toISOString(),
+    updated_at: edge.updatedAt ? new Date(edge.updatedAt).toISOString() : null,
   };
 }
 //#endregion

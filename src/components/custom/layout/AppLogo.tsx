@@ -25,6 +25,7 @@ export default function AppLogo({
           height: "100%",
           borderRadius: 3,
           px: 2,
+          py: 2,
           bgcolor: hasBackground ? "background.paper" : undefined,
           transition: "all 0.3s",
           "&:hover": {

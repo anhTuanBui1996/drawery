@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
       .from("diagrams")
       .select("*")
       .contains("shares", [session.user.id])
-      .returns<DiagramRow[]>();
+      .overrideTypes<DiagramRow[], { merge: false }>();
     if (error) throw error;
 
     const diagrams: DiagramDTO[] = data.map((row) => {

@@ -194,6 +194,7 @@ function TableListItem({
           newColumnName = `${t("columnInColumnName")}_${loopIndex}`;
         }
         const newColumnProp: ColumnProps = {
+          index: Object.keys(node.data.columns).length,
           columnName: newColumnName,
           dataType: {
             type: "varchar",
@@ -357,8 +358,8 @@ function TableListItem({
                     e,
                   );
                   const sortedColumns: Record<string, ColumnProps> = {};
-                  sortedColumnIds.forEach((k) => {
-                    sortedColumns[k] = node.data.columns[k];
+                  sortedColumnIds.forEach((k, i) => {
+                    sortedColumns[k] = { ...node.data.columns[k], index: i };
                   });
                   return {
                     ...node,
@@ -371,16 +372,17 @@ function TableListItem({
               });
             }}
           >
-            {Object.entries(columns).map(([columnId, columnProps], i) => (
-              <ColumnItem
-                key={columnId}
-                index={i}
-                dragable
-                tableId={id}
-                columnId={columnId}
-                columnProps={columnProps}
-              />
-            ))}
+            {Object.entries(columns)
+              .sort((a, b) => a[1].index - b[1].index)
+              .map(([columnId, columnProps]) => (
+                <ColumnItem
+                  key={columnId}
+                  dragable
+                  tableId={id}
+                  columnId={columnId}
+                  columnProps={columnProps}
+                />
+              ))}
           </DragDropProvider>
         </Collapse>
         {selected && (

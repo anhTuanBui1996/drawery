@@ -61,7 +61,7 @@ export default function Profile(): React.JSX.Element {
   const fetchProfile = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/auth/profileOfUser", {
+      const res = await fetch("/api/auth/getProfileOfUser", {
         headers: { "accept-language": locale },
       });
       const data = await res.json();
@@ -151,7 +151,7 @@ export default function Profile(): React.JSX.Element {
 
     setIsSaving(true);
     try {
-      const res = await fetch("/api/auth/profileOfUser", {
+      const res = await fetch("/api/auth/getProfileOfUser", {
         method: "PATCH",
         headers: { "accept-language": locale },
         body: JSON.stringify(form),
@@ -182,8 +182,6 @@ export default function Profile(): React.JSX.Element {
       setIsSaving(false);
     }
   };
-
-  const emailVerified = session?.user?.emailVerified;
 
   return (
     <>
@@ -281,10 +279,14 @@ export default function Profile(): React.JSX.Element {
               {session?.user?.email}
             </Typography>
             <Chip
-              variant={emailVerified ? "filled" : "outlined"}
-              color={emailVerified ? "success" : "error"}
+              variant={session?.user?.emailVerified ? "filled" : "outlined"}
+              color={session?.user?.emailVerified ? "success" : "error"}
               size="small"
-              label={emailVerified ? t("emailVerified") : t("emailNotVerified")}
+              label={
+                session?.user?.emailVerified
+                  ? t("emailVerified")
+                  : t("emailNotVerified")
+              }
               sx={{ fontWeight: 600 }}
             />
           </Stack>

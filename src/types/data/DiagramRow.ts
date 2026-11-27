@@ -3,7 +3,7 @@ import {
   RelationshipType,
   SQLProviderName,
 } from "@/src/constants/sqlProviders";
-import { NodeDTO } from "../model/DiagramData";
+import { ColumnProps, TableKeys } from "../model/ExtendedNodeEdge";
 
 // Row shapes of the Supabase tables (see supabase/migrations)
 export interface DiagramRow {
@@ -15,6 +15,7 @@ export interface DiagramRow {
   provider: SQLProviderName;
   created_at: string;
   updated_at: string | null;
+  type: "erd" | "dfd";
 }
 
 export interface NodeRow {
@@ -23,7 +24,10 @@ export interface NodeRow {
   flow_id: string;
   position: { x: number; y: number };
   index: number;
-  data: NodeDTO["data"];
+  color: string;
+  tableName: string;
+  columns: Record<string, ColumnProps>; // <columnId, ColumnProps>
+  keys?: TableKeys;
   created_at: string;
   updated_at: string | null;
 }

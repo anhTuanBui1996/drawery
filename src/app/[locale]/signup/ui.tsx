@@ -19,11 +19,7 @@ import { SiNetlify as NetlifyIcon } from "react-icons/si";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/src/i18n/navigation";
 import Swal from "sweetalert2";
-import {
-  ClientSafeProvider,
-  LiteralUnion,
-  signIn,
-} from "next-auth/react";
+import { ClientSafeProvider, LiteralUnion, signIn } from "next-auth/react";
 import AppLogo from "@/src/components/custom/layout/AppLogo";
 import CustomBox from "@/src/components/custom/background/CustomBox";
 import { BuiltInProviderType } from "next-auth/providers/index";
@@ -52,9 +48,9 @@ const defaultCallBack = "/dashboard";
 const SignUpContainer = styled(Stack)(({ theme }) => ({
   height: "calc((1 - var(--template-frame-height, 0)) * 100dvh)",
   minHeight: "100%",
-  padding: theme.spacing(2),
+  padding: theme.spacing(1),
   [theme.breakpoints.up("sm")]: {
-    padding: theme.spacing(4),
+    padding: theme.spacing(2),
   },
   "&::before": {
     content: '""',
@@ -217,22 +213,18 @@ export default function SignUp({
             component={"span"}
             fontSize={20}
             textAlign={"center"}
-            paddingTop={4}
-            paddingBottom={1}
             fontWeight={"400"}
             display={"flex"}
             justifyContent={"center"}
             alignItems={"center"}
             gap={1}
           >
-            {t("title")} {<AppLogo />}
+            {t("title")} {<AppLogo isRedirectToIndex />}
           </Typography>
           <Typography
             color={"GrayText"}
             fontSize={12}
             textAlign={"center"}
-            paddingTop={1}
-            paddingBottom={4}
             fontStyle={"italic"}
             fontFamily={"cursive"}
             fontWeight={"400"}
@@ -245,6 +237,7 @@ export default function SignUp({
             sx={{ display: "flex", flexDirection: "column", gap: 1 }}
           >
             <TextField
+              size="small"
               autoComplete="name"
               name="firstname"
               required
@@ -257,6 +250,7 @@ export default function SignUp({
               color={nameError ? "error" : "primary"}
             />
             <TextField
+              size="small"
               autoComplete="name"
               name="lastname"
               required
@@ -266,6 +260,7 @@ export default function SignUp({
               placeholder="Tun (optional)"
             />
             <TextField
+              size="small"
               required
               fullWidth
               id="email"
@@ -278,6 +273,7 @@ export default function SignUp({
               color={passwordError ? "error" : "primary"}
             />
             <TextField
+              size="small"
               required
               fullWidth
               id="username"
@@ -290,6 +286,7 @@ export default function SignUp({
               color={passwordError ? "error" : "primary"}
             />
             <TextField
+              size="small"
               required
               fullWidth
               name="password"
@@ -305,19 +302,20 @@ export default function SignUp({
             />
             <FormControlLabel
               control={<Checkbox value="allowExtraEmails" color="primary" />}
-              label="I want to receive updates via email."
+              label={t("receiveUpdatesViaEmail")}
             />
             <Button
               type="button"
               fullWidth
               variant="contained"
               onClick={validateInputs}
+              sx={{ fontWeight: "550" }}
             >
-              Sign up
+              {t("buttonSignUp")}
             </Button>
           </Box>
           <Divider>
-            <Typography sx={{ color: "text.secondary" }}>or</Typography>
+            <Typography sx={{ color: "text.secondary" }}>{t("or")}</Typography>
           </Divider>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
             {providers &&
@@ -349,7 +347,7 @@ export default function SignUp({
                   );
                 })}
             <Typography sx={{ textAlign: "center" }}>
-              Already have an account?{" "}
+              {t("alreadyHasAccount")}{" "}
               <Link
                 href="/signin"
                 style={{
@@ -358,7 +356,7 @@ export default function SignUp({
                   textDecoration: "underline",
                 }}
               >
-                Sign in
+                {t("buttonSignIn")}
               </Link>
             </Typography>
           </Box>

@@ -159,8 +159,17 @@ const TableNodeItem = ({
         if (node.id !== id) return node;
 
         const newColumnId = "column_" + nanoid();
-        const newColumnName = `${t("columnInColumnName")}_${Object.keys(node.data.columns).length}`;
+        let loopIndex = 0;
+        let newColumnName = `${t("columnInColumnName")}_${loopIndex}`;
+        const columnNameList = Object.values(node.data.columns).map(
+          (c) => c.columnName,
+        );
+        while (columnNameList.includes(newColumnName)) {
+          loopIndex++;
+          newColumnName = `${t("columnInColumnName")}_${loopIndex}`;
+        }
         const newColumnProp: ColumnProps = {
+          index: Object.keys(node.data.columns).length,
           columnName: newColumnName,
           dataType: {
             type: "varchar",
@@ -308,15 +317,16 @@ const TableNodeItem = ({
             zIndex: 0,
           }}
         >
-          {Object.entries(data.columns).map(([columnId, columnProps], i) => (
-            <ColumnItem
-              key={columnId}
-              index={i}
-              tableId={id}
-              columnId={columnId}
-              columnProps={columnProps}
-            />
-          ))}
+          {Object.entries(data.columns)
+            .sort((a, b) => a[1].index - b[1].index)
+            .map(([columnId, columnProps]) => (
+              <ColumnItem
+                key={columnId}
+                tableId={id}
+                columnId={columnId}
+                columnProps={columnProps}
+              />
+            ))}
         </Collapse>
         {selected && (
           <Box

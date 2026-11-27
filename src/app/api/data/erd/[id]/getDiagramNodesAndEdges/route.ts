@@ -46,12 +46,12 @@ export async function GET(
         .from("nodes")
         .select("*")
         .eq("diagram_id", id)
-        .returns<NodeRow[]>(),
+        .overrideTypes<NodeRow[], { merge: false }>(),
       supabaseAdmin
         .from("edges")
         .select("*")
         .eq("diagram_id", id)
-        .returns<EdgeRow[]>(),
+        .overrideTypes<EdgeRow[], { merge: false }>(),
     ]);
     if (nodesRes.error) throw nodesRes.error;
     if (edgesRes.error) throw edgesRes.error;

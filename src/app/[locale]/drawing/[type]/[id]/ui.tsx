@@ -10,6 +10,9 @@ import {
   useDrawingStore,
   useDrawingUpdateNodes,
   useDrawingUpdateEdges,
+  useDrawingSetType,
+  DiagramType,
+  useDrawingError,
 } from "@/src/components/provider/DrawingProvider";
 import { Box, useColorScheme } from "@mui/material";
 import { useCallback, useEffect } from "react";
@@ -36,17 +39,30 @@ import {
 import { useLoaderDispatch } from "@/src/components/provider/LoaderProvider";
 import { getRandomMuiColor } from "@/src/utils/client";
 import { nanoid } from "nanoid";
+import Swal from "sweetalert2";
+import { useTranslations } from "next-intl";
+import { useRouter } from "@/src/i18n/navigation";
 
 const nodeTypes = { tableNode: EntityNode };
 const edgeTypes = { foreignKeyEdge: RelationEdge };
 
-export default function Canvas({ id }: { id: string }) {
+export default function Canvas({
+  type,
+  id,
+}: {
+  type: DiagramType;
+  id: string;
+}) {
+  const router = useRouter();
   const s = useColorScheme();
-  const erdInitialize = useDrawingFetchData();
+  const t = useTranslations("Drawing");
+  const typeInitialize = useDrawingSetType();
+  const diagramInitialize = useDrawingFetchData();
   const nodeAndEdgeInitialize = useDrawingFetchNodeAndEdge();
   const isFirstLoading = useDrawingIsFirstLoading();
   const isLoading = useDrawingLoadingStatus();
   const loader = useLoaderDispatch();
+  const error = useDrawingError();
 
   // The store is the single source of truth: no local useNodesState/useEdgesState
   const nodes = useDrawingNodes();
@@ -113,7 +129,8 @@ export default function Canvas({ id }: { id: string }) {
 
   // Load diagram info and nodes/edges on mount
   useEffect(() => {
-    erdInitialize(id, true);
+    typeInitialize(type);
+    diagramInitialize(id, true);
     nodeAndEdgeInitialize(id);
   }, []);
 
@@ -125,6 +142,21 @@ export default function Canvas({ id }: { id: string }) {
       loader!({ type: "hide" });
     }
   }, [loader, isFirstLoading, isLoading]);
+
+  // Show error and redirect to dashboard
+  useEffect(() => {
+    error &&
+      Swal.fire({
+        title: t("alertError"),
+        text: error,
+        didClose: () => {
+          loader!({ type: "hide" });
+          if (typeof error === "string" && [t("invalidId")].includes(error)) {
+            router.push("/dashboard");
+          }
+        },
+      });
+  }, [error]);
 
   return (
     <Box width={"100%"} height={"calc(100vh - 64px)"}>

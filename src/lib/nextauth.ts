@@ -3,18 +3,19 @@ import NetlifyProvider from "next-auth/providers/netlify";
 import EmailProvider from "next-auth/providers/email";
 import GithubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
-import { MongoDBAdapter } from "@auth/mongodb-adapter";
-import client from "@/src/lib/mongodb";
+import adapter from "@/src/lib/mongodbAdapter";
 import { NextAuthOptions } from "next-auth";
 import { ExtendedAdapterUser } from "../types/data/ExtendedAdapterUser";
 import { EmailConfig } from "next-auth/providers/index";
 import nodemailer from "nodemailer";
 import { ObjectId } from "mongodb";
+import client from "@/src/lib/mongodb";
+import { getSessionClientInfo } from "@/src/lib/sessionClientInfo";
+
+export const SESSION_MAX_AGE = 30 * 24 * 60 * 60; // 30 days (NextAuth default)
 
 export const authOptions: NextAuthOptions = {
-  adapter: MongoDBAdapter(client, {
-    databaseName: process.env.MONGODB_AUTH_DB_NAME,
-  }),
+  adapter,
   pages: {
     signIn: "/signin",
   },
@@ -62,7 +63,7 @@ export const authOptions: NextAuthOptions = {
     NetlifyProvider({
       clientId: process.env.NETLIFY_ID || "",
       clientSecret: process.env.NETLIFY_SECRET || "",
-      allowDangerousEmailAccountLinking: true, // Cho phép liên kết tài khoản Google với email đã tồn tại
+      allowDangerousEmailAccountLinking: true, // Cho phép liên kết tài khoản Netlify với email đã tồn tại
     }),
     GoogleProvider({
       clientId: process.env.GOOGLE_ID || "",
@@ -75,6 +76,17 @@ export const authOptions: NextAuthOptions = {
       allowDangerousEmailAccountLinking: true, // Cho phép liên kết tài khoản GitHub với email đã tồn tại
     }),
   ],
+  events: {
+    // Delete the DB session when the user signs out
+    async signOut({ token }) {
+      if (token?.sid) await adapter.deleteSession!(token.sid as string);
+    },
+  },
+  session: {
+    strategy: "jwt",
+    maxAge: SESSION_MAX_AGE,
+  },
+  secret: process.env.NEXTAUTH_SECRET,
   callbacks: {
     async jwt({ token, user, trigger, session }) {
       if (user) {
@@ -85,6 +97,30 @@ export const authOptions: NextAuthOptions = {
         token.picture = adapterUser.image;
         token.username = adapterUser.username;
         token.emailVerified = adapterUser.emailVerified;
+
+        // Create the DB session only on sign-in (`user` is only set then)
+        const sessionToken = new ObjectId().toString();
+        const newSession = await adapter.createSession!({
+          sessionToken,
+          userId: adapterUser.id,
+          expires: new Date(Date.now() + SESSION_MAX_AGE * 1000),
+        });
+
+        // Attach client info to the session record created by the adapter
+        const info = await getSessionClientInfo();
+        const db = client.db(process.env.MONGODB_AUTH_DB_NAME);
+        await db.collection("sessions").updateOne(
+          { sessionToken: newSession.sessionToken },
+          {
+            $set: {
+              ...info,
+              createdAt: new Date(),
+              lastActiveAt: new Date(),
+            },
+          },
+        );
+
+        token.sid = sessionToken;
       }
 
       // Merge new data into the token when session.update() is called from the client
@@ -106,21 +142,32 @@ export const authOptions: NextAuthOptions = {
         const freshUser = await db
           .collection("users")
           .findOne(
-            { _id: new ObjectId(token.id as string) },
-            { projection: { name: 1, image: 1, email: 1 } },
+            { _id: new ObjectId(token.id) },
+            { projection: { name: 1, image: 1 } },
           );
 
-        session.user.id = token.id as string;
+        session.user.id = token.id;
+        session.user.sid = token.sid;
+        session.user.emailVerified = token.emailVerified;
         session.user.name = freshUser?.name ?? session.user.name;
         session.user.image = freshUser?.image ?? session.user.image;
+
+        const FIVE_MIN = 5 * 60 * 1000;
+        if (
+          !session.user.lastActiveAt ||
+          Date.now() - new Date(session.user.lastActiveAt).getTime() > FIVE_MIN
+        ) {
+          await db
+            .collection("sessions")
+            .updateOne(
+              { sessionToken: token.sessionToken },
+              { $set: { lastActiveAt: new Date() } },
+            );
+        }
       }
       return session;
     },
   },
-  session: {
-    strategy: "jwt",
-  },
-  secret: process.env.NEXTAUTH_SECRET,
 };
 
 const expiresInMinutesForCode = 15; // Expiration time in minute for email confirmation code

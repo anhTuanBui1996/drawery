@@ -96,6 +96,8 @@
   "SignUp": {
     "title": "Welcome to ",
     "subtitle": "Sign up your account to participate",
+    "buttonSignUp": "Sign Up",
+    "buttonSignIn": "Sign In",
     "alertRegistration": "Registration",
     "alertRegistrationSuccess": "Registration Successful. Please log in.",
     "alertRegistrationFail": "Registration Failed! Please try again...",
@@ -115,7 +117,10 @@
     "lastName": "Last Name",
     "email": "Email",
     "username": "Username",
-    "password": "Password"
+    "password": "Password",
+    "receiveUpdatesViaEmail": "I want to receive updates via email.",
+    "or": "or",
+    "alreadyHasAccount": "Already have an account?"
   },
   "SignIn": {
     "title": "Welcome to ",
@@ -257,7 +262,7 @@
         "paragraphs": [
           "You may access and update your personal information at any time from your Profile page.",
           "You may request the deletion of your entire account and associated data through the account deletion feature in the app.",
-          "You may unlink any sign-in method (Google, GitHub, Facebook) as long as at least one other method remains linked to your account."
+          "You may unlink any sign-in method (Google, GitHub, Netlify) as long as at least one other method remains linked to your account."
         ]
       },
       {
@@ -293,7 +298,7 @@
       {
         "title": "User Accounts",
         "paragraphs": [
-          "You are responsible for keeping your login credentials secure, including your password and any linked sign-in methods (Google, GitHub, Facebook).",
+          "You are responsible for keeping your login credentials secure, including your password and any linked sign-in methods (Google, GitHub, Netlify).",
           "You must provide accurate information when registering and keep it up to date if it changes.",
           "You are responsible for all activity that occurs under your account."
         ]
@@ -362,7 +367,7 @@
     "alertError": "An error occurred! Please try again...",
     "alertErrorTitle": "Error",
     "myERD": "My Entity-Relationship Diagrams",
-    "addNewERD": "Add new ERD",
+    "addNew": "Add new",
     "selectMany": "Select many",
     "noSessionFound": "No session found",
     "unauthorized": "Unauthorized",

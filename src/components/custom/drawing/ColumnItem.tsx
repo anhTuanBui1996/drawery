@@ -122,13 +122,11 @@ function DefaultValueField({
 }
 
 function ColumnItem({
-  index,
   dragable,
   tableId,
   columnId,
   columnProps,
 }: {
-  index: number;
   dragable?: boolean;
   tableId: string;
   columnId: string;
@@ -607,7 +605,7 @@ function ColumnItem({
 
   const { handleRef } = useSortable({
     id: columnId,
-    index,
+    index: columnProps.index,
     element: columnDragAndDrop,
     modifiers: [RestrictToVerticalAxis],
   });

@@ -4,16 +4,18 @@ import {
   SQLProviderName,
 } from "@/src/constants/sqlProviders";
 import { ColumnProps, TableKeys } from "./ExtendedNodeEdge";
+import { DiagramType } from "@/src/components/provider/DrawingProvider";
 
 export interface NewDiagramDTO {
   createdAt: Date;
   isPrivate: boolean;
   title?: string;
+  type: "erd" | "dfd";
 }
 
 export interface DiagramDTO {
   diagram_oid: string;
-  createdAt?: Date;
+  createdAt: Date;
   updatedAt?: Date;
   isOwned?: boolean;
   isPrivate: boolean;
@@ -23,11 +25,12 @@ export interface DiagramDTO {
   providerName: SQLProviderName;
   title: string;
   shares: string[];
+  type: DiagramType;
 }
 
 export interface NodeDTO {
   node_oid: string;
-  createdAt?: Date;
+  createdAt: Date;
   updatedAt?: Date;
   diagram_oid: string;
   id: string;
@@ -36,17 +39,15 @@ export interface NodeDTO {
     y: number;
   };
   index: number;
-  data: {
-    color: string;
-    tableName: string;
-    columns: Record<string, ColumnProps>; // <columnId, ColumnProps>
-    keys?: TableKeys;
-  };
+  color: string;
+  tableName: string;
+  columns: Record<string, ColumnProps>; // <columnId, ColumnProps>
+  keys?: TableKeys;
 }
 
 export interface EdgeDTO {
   edge_oid: string;
-  createdAt?: Date;
+  createdAt: Date;
   updatedAt?: Date;
   diagram_oid: string;
   id: string;
