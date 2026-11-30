@@ -159,6 +159,7 @@ function ColumnItem({
     }
     return undefined;
   }, [tableNode?.data]);
+  const identitySection = useRef<HTMLDivElement | null>(null);
 
   const handleToggleAllowNull = (columnId: string) => {
     setNodes((nodes: TableNodeData[]) => {
@@ -474,6 +475,13 @@ function ColumnItem({
     });
   };
   const handleChangeIdentitySwitch = (e: ChangeEvent<HTMLInputElement>) => {
+    // Set the identity section hidden after a delay to allow the
+    // collapse animation to complete before hiding the section
+    if (identitySection.current) {
+      setTimeout(() => {
+        identitySection.current!.hidden = !e.target.checked;
+      }, 300); // 300ms matches the collapse animation duration
+    }
     setNodes((nodes: TableNodeData[]) => {
       return nodes.map((node) => {
         if (node.id !== tableId) return node;
@@ -823,7 +831,7 @@ function ColumnItem({
             </IconButton>
           </Tooltip>
         </Box>
-        <Collapse in={!!columnProps.identity} hidden={!columnProps.identity}>
+        <Collapse in={!!columnProps.identity} ref={identitySection}>
           <Box
             sx={{
               display: "flex",
@@ -831,7 +839,6 @@ function ColumnItem({
               flexWrap: "nowrap",
               justifyContent: "space-between",
               gap: "10px",
-              width: "260px",
               marginTop: !!columnProps.identity ? "8px" : undefined,
               transition: "margin-top 0.1s ease-in",
             }}
