@@ -482,6 +482,8 @@ function ColumnItem({
         setTimeout(() => {
           identitySection.current!.hidden = true;
         }, 300); // 300ms matches the collapse animation duration
+      } else {
+        identitySection.current!.hidden = false;
       }
     }
     setNodes((nodes: TableNodeData[]) => {

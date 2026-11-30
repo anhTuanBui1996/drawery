@@ -41,7 +41,6 @@ import {
 } from "react";
 import { useScrollTargets } from "../../provider/ScrollTargetProvider";
 import ColumnItem from "./ColumnItem";
-import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight";
 import TableItemMenu from "./TableItemMenu";
 
 const TableNodeItem = ({
