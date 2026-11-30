@@ -475,12 +475,14 @@ function ColumnItem({
     });
   };
   const handleChangeIdentitySwitch = (e: ChangeEvent<HTMLInputElement>) => {
-    // Set the identity section hidden after a delay to allow the
+    // Set the identity section hidden after a delay to allow the 
     // collapse animation to complete before hiding the section
     if (identitySection.current) {
-      setTimeout(() => {
-        identitySection.current!.hidden = !e.target.checked;
-      }, 300); // 300ms matches the collapse animation duration
+      if (!e.target.checked) {
+        setTimeout(() => {
+          identitySection.current!.hidden = true;
+        }, 300); // 300ms matches the collapse animation duration
+      }
     }
     setNodes((nodes: TableNodeData[]) => {
       return nodes.map((node) => {
